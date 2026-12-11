@@ -1,0 +1,21 @@
+services:
+  iso-portal:
+    image: ghcr.io/gottschalkfelix4-source/iso-portal:latest
+    build: .
+    container_name: iso-portal
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      # Pflicht: Passwort für die Anmeldung. Ohne PORTAL_PASSWORD ist die
+      # Seite offen – nur im vertrauenswürdigen LAN verwenden.
+      PORTAL_PASSWORD: "bitte-aendern"
+      COOKIE_SECURE: "0"
+      TZ: "Europe/Berlin"
+      # Unraid: 99:100 · Synology/NAS: meist 1000:1000
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "022"
+    volumes:
+      - ./data:/data
+      - ./cache:/cache

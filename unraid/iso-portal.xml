@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>iso-portal</Name>
+  <Repository>ghcr.io/gottschalkfelix4-source/iso-portal:latest</Repository>
+  <Registry>https://github.com/gottschalkfelix4-source/iso-portal/pkgs/container/iso-portal</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/gottschalkfelix4-source/iso-portal/issues</Support>
+  <Project>https://github.com/gottschalkfelix4-source/iso-portal</Project>
+  <Overview>Katalog offizieller Betriebssystem-Images (Windows, Linux, BSD). Das Portal liest die Download-Server der Hersteller aus, erkennt neue Versionen automatisch und verlinkt direkt dorthin. Optional lassen sich Images auf dem Server cachen und mit Prüfsummen-Verifikation ausliefern.</Overview>
+  <Category>Tools: Utilities:</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/gottschalkfelix4-source/iso-portal/main/unraid/iso-portal.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/gottschalkfelix4-source/iso-portal/main/unraid/icon.png</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+
+  <Config
+    Name="WebUI-Port"
+    Target="3000"
+    Default="8080"
+    Mode="tcp"
+    Description="Port, unter dem die Weboberfläche im Browser erreichbar ist."
+    Type="Port"
+    Display="always"
+    Required="true"
+    Mask="false">8080</Config>
+
+  <Config
+    Name="Passwort"
+    Target="PORTAL_PASSWORD"
+    Default=""
+    Mode=""
+    Description="Passwort für die Anmeldung. Ohne Passwort ist die Seite für jeden im Netz offen."
+    Type="Variable"
+    Display="always"
+    Required="true"
+    Mask="true"></Config>
+
+  <Config
+    Name="Daten"
+    Target="/data"
+    Default="/mnt/user/appdata/iso-portal"
+    Mode="rw"
+    Description="Datenbank und Einstellungen des Portals."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/iso-portal</Config>
+
+  <Config
+    Name="ISO-Cache"
+    Target="/cache"
+    Default="/mnt/user/isos"
+    Mode="rw"
+    Description="Optionaler Speicher für heruntergeladene Images. Leer lassen bzw. nicht nutzen, wenn nur weitergeleitet werden soll."
+    Type="Path"
+    Display="always"
+    Required="false"
+    Mask="false">/mnt/user/isos</Config>
+
+  <Config
+    Name="PUID"
+    Target="PUID"
+    Default="99"
+    Mode=""
+    Description="Benutzer-ID, unter der Dateien geschrieben werden."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">99</Config>
+
+  <Config
+    Name="PGID"
+    Target="PGID"
+    Default="100"
+    Mode=""
+    Description="Gruppen-ID, unter der Dateien geschrieben werden."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">100</Config>
+
+  <Config
+    Name="UMASK"
+    Target="UMASK"
+    Default="000"
+    Mode=""
+    Description="Dateirechte neu angelegter Dateien."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">000</Config>
+
+  <Config
+    Name="Zeitzone"
+    Target="TZ"
+    Default="Europe/Berlin"
+    Mode=""
+    Description="Zeitzone für die tägliche automatische Prüfung."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">Europe/Berlin</Config>
+
+  <Config
+    Name="HTTPS-Cookie"
+    Target="COOKIE_SECURE"
+    Default="0"
+    Mode=""
+    Description="Auf 1 setzen, wenn die Seite ausschließlich über HTTPS erreichbar ist (Reverse Proxy)."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">0</Config>
+</Container>
