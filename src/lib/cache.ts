@@ -58,7 +58,8 @@ async function download(job: JobRow, file: FileRow): Promise<void> {
   const total = Number.isFinite(totalHeader) && totalHeader > 0 ? totalHeader : file.size ?? null;
   updateJob(job.id, { total });
 
-  const hash = createHash("sha256");
+  const hash256 = createHash("sha256");
+  const hash1 = !file.sha256 && file.sha1 ? createHash("sha1") : null;
   const stream = fs.createWriteStream(part);
   const reader = res.body.getReader();
   let bytes = 0;
@@ -71,7 +72,8 @@ async function download(job: JobRow, file: FileRow): Promise<void> {
       if (!value) continue;
       const chunk = Buffer.from(value);
       bytes += chunk.byteLength;
-      hash.update(chunk);
+      hash256.update(chunk);
+      hash1?.update(chunk);
       if (!stream.write(chunk)) await once(stream, "drain");
 
       if (Date.now() - lastReport > 700) {
@@ -90,11 +92,20 @@ async function download(job: JobRow, file: FileRow): Promise<void> {
     throw error;
   }
 
-  const digest = hash.digest("hex");
-  if (file.sha256 && file.sha256.toLowerCase() !== digest) {
+  const digest256 = hash256.digest("hex");
+  const digest1 = hash1?.digest("hex") ?? null;
+
+  if (file.sha256 && file.sha256.toLowerCase() !== digest256) {
     await fs.promises.rm(part, { force: true });
     throw new Error(
-      `Prüfsumme stimmt nicht: erwartet ${file.sha256.slice(0, 16)}…, erhalten ${digest.slice(0, 16)}…`,
+      `Prüfsumme stimmt nicht: erwartet ${file.sha256.slice(0, 16)}…, erhalten ${digest256.slice(0, 16)}…`,
+    );
+  }
+
+  if (!file.sha256 && file.sha1 && digest1 && file.sha1.toLowerCase() !== digest1) {
+    await fs.promises.rm(part, { force: true });
+    throw new Error(
+      `SHA-1 stimmt nicht: erwartet ${file.sha1.slice(0, 12)}…, erhalten ${digest1.slice(0, 12)}…`,
     );
   }
 
@@ -110,7 +121,11 @@ async function download(job: JobRow, file: FileRow): Promise<void> {
     progress: 1,
     bytes,
     total,
-    message: file.sha256 ? "Prüfsumme verifiziert." : "Gespeichert (keine Prüfsumme veröffentlicht).",
+    message: file.sha256
+      ? "SHA-256 verifiziert."
+      : file.sha1
+        ? "SHA-1 verifiziert."
+        : "Gespeichert (keine Prüfsumme veröffentlicht).",
   });
 }
 

@@ -13,6 +13,7 @@ export interface IsoFile {
   fileName: string;
   url: string;
   sha256?: string | null;
+  sha1?: string | null;
   size?: number | null;
   releasedAt?: string | null;
   homepage?: string | null;
@@ -25,6 +26,8 @@ export interface Provider {
   category: Category;
   homepage: string;
   description: string;
+  /** Läuft der Katalog bei jedem Durchlauf exakt mit? Standard: true. */
+  prune?: boolean;
   list(): Promise<IsoFile[]>;
 }
 
@@ -42,6 +45,7 @@ export interface FileRow {
   file_name: string;
   url: string;
   sha256: string | null;
+  sha1: string | null;
   size: number | null;
   released_at: string | null;
   homepage: string | null;

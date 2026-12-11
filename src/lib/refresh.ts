@@ -82,7 +82,7 @@ async function run(job: JobRow, only?: string[]): Promise<JobRow> {
         const row = upsertFile(file);
         ids.push(row.id);
       }
-      if (ids.length > 0) pruneSource(provider.id, ids);
+      if (provider.prune !== false && ids.length > 0) pruneSource(provider.id, ids);
       recalcLatest(provider.id);
       setSourceResult(provider.id, "ok", null, files.length);
       totalFiles += files.length;

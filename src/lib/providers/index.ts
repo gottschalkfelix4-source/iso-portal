@@ -9,9 +9,11 @@ import { openbsdProvider } from "./openbsd";
 import { rockyProvider } from "./rocky";
 import { ubuntuProvider } from "./ubuntu";
 import { windowsProvider } from "./windows";
+import { windowsLegacyProvider } from "./windows-legacy";
 
 export const providers: Provider[] = [
   windowsProvider,
+  windowsLegacyProvider,
   ubuntuProvider,
   debianProvider,
   fedoraProvider,

@@ -15,14 +15,17 @@ SHA-256-Summe und liefert es mit Range-Support (resumierbar) aus.
 
 ## Funktionen
 
-- **10 Quellen, 60+ Images** – Windows, Ubuntu, Debian, Fedora, Arch, Alpine,
-  Rocky Linux, Linux Mint, FreeBSD, OpenBSD.
+- **11 Quellen, 90+ Images** – Windows 95 bis 11, Ubuntu, Debian, Fedora, Arch,
+  Alpine, Rocky Linux, Linux Mint, FreeBSD, OpenBSD.
 - **Automatische Erkennung** neuer Releases, täglich per Scheduler, ohne Cron.
 - **Windows ohne Fremdquellen** – Microsoft veröffentlicht im Evaluation Center
   direkte CDN-Links (`go.microsoft.com/fwlink` → `software.download.prss…`).
   Diese werden aufgelöst, inklusive Dateiname und Größe.
-- **Prüfsummen** aus den offiziellen `SHA256SUMS`-Dateien; beim Cachen wird die
-  heruntergeladene Datei verifiziert und bei Abweichung verworfen.
+- **Windows 95 bis 10** – Microsoft bietet diese Versionen nicht mehr an, sie
+  kommen als Archivkopien aus dem Internet Archive (siehe unten).
+- **Prüfsummen** aus den offiziellen `SHA256SUMS`-Dateien bzw. SHA-1 aus dem
+  Archiv; beim Cachen wird die heruntergeladene Datei verifiziert und bei
+  Abweichung verworfen.
 - **Katalog-UI** mit Kategorien, Suche, Systemdetailseiten und Job-Protokoll.
 - **Hybrid-Cache**: pro Datei herunterladen, prüfen, ausliefern – oder löschen.
 - **Zugriffsschutz** mit Passwort, signiertem Cookie und Rate-Limit.
@@ -33,6 +36,7 @@ SHA-256-Summe und liefert es mit Range-Support (resumierbar) aus.
 | Quelle | Kategorie | Bezug |
 | --- | --- | --- |
 | Microsoft Windows 11 Enterprise / LTSC, Server 2025 | Windows | Evaluation Center |
+| Windows 95, 98 SE, ME, 2000, XP, Vista, 7, 8, 8.1, 10 | Windows | Internet Archive |
 | Ubuntu | Linux | `releases.ubuntu.com` + `SHA256SUMS` |
 | Debian | Linux | `cdimage.debian.org` + `SHA256SUMS` |
 | Fedora | Linux | `fedoraproject.org/releases.json` |
@@ -43,8 +47,20 @@ SHA-256-Summe und liefert es mit Range-Support (resumierbar) aus.
 | FreeBSD | BSD | `download.freebsd.org` + `CHECKSUM.SHA256` |
 | OpenBSD | BSD | `cdn.openbsd.org` + `SHA256` |
 
-Consumer-ISOs von Windows 11/10 (Home/Pro) sind auf der Microsoft-Seite durch
-einen Bot-Schutz („Sentinel“) gesperrt. Der Provider versucht den offiziellen
+### Windows 95 bis 10
+
+Microsoft stellt diese Versionen nicht mehr zum Download bereit. Der Katalog
+verlinkt deshalb auf öffentliche Kopien im **Internet Archive** – keine
+Microsoft-Server, keine Drittanbieter-Mirrors mit Werbung. Die Dateien werden
+mit ihrer SHA-1-Prüfsumme aus den Archiv-Metadaten geführt; beim Cachen wird
+sie verifiziert. Die Detailseite weist auf die Herkunft hin.
+
+Verfügbar sind deutsche und englische Fassungen, jeweils x86 und – wo vorhanden
+– x64. Das Archiv ist deutlich langsamer als Hersteller-CDN (oft < 1 MB/s), das
+Cachen großer Images dauert entsprechend.
+
+Consumer-ISOs von Windows 11 (Home/Pro) sind auf der Microsoft-Seite durch einen
+Bot-Schutz („Sentinel“) gesperrt. Der Provider versucht den offiziellen
 Connector trotzdem und fällt sonst auf das Evaluation Center zurück. Es werden
 keine Drittanbieter-Mirrors verwendet.
 
@@ -169,7 +185,11 @@ läuft automatisch.
 ## Rechtliches
 
 Das Portal speichert keine Images, solange der Cache nicht aktiviert wird, und
-verlinkt ausschließlich auf Server der jeweiligen Hersteller. Beim Cachen gelten
-die Lizenzbedingungen des jeweiligen Systems (z. B. Windows-Evaluierung: 90 Tage).
-Eine Weitergabe gecachter Dateien an Dritte ist nicht vorgesehen – der Zugriff ist
-per Passwort geschützt.
+verlinkt auf die Server der jeweiligen Hersteller. Ausnahme: Windows 95 bis 10,
+die Microsoft nicht mehr anbietet – dort wird auf öffentliche Kopien im Internet
+Archive verwiesen. Diese Images sind weiterhin urheberrechtlich geschützt, die
+Nutzung erfolgt auf eigene Verantwortung und ersetzt keine Lizenz.
+
+Beim Cachen gelten die Lizenzbedingungen des jeweiligen Systems (z. B.
+Windows-Evaluierung: 90 Tage). Eine Weitergabe gecachter Dateien an Dritte ist
+nicht vorgesehen – der Zugriff ist per Passwort geschützt.

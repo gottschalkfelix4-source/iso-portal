@@ -29,6 +29,7 @@ export async function GET(request: Request) {
         arch: file.arch,
         size: file.size,
         sha256: file.sha256,
+        sha1: file.sha1,
         filename: file.file_name,
         url: `/api/download/${file.id}`,
         officialUrl: file.url,

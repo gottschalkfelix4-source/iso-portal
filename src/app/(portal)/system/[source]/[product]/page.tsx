@@ -46,13 +46,22 @@ export default async function SystemPage({
           </span>
           {group.files[0]?.homepage && (
             <a className="btn btn-sm" href={group.files[0].homepage} target="_blank" rel="noreferrer">
-              Herstellerseite ↗
+              {group.sourceId === "windows-legacy" ? "Archivseite ↗" : "Herstellerseite ↗"}
             </a>
           )}
         </div>
       </div>
 
       <div className="section">
+        {group.sourceId === "windows-legacy" && (
+          <div className="notice">
+            <span>
+              Diese Images stammen aus dem <strong>Internet Archive</strong>, nicht von Microsoft –
+              Microsoft stellt Windows 95 bis 8.1 nicht mehr zum Download bereit. Vor der Nutzung
+              bitte die Prüfsumme vergleichen und die Lizenzbedingungen beachten.
+            </span>
+          </div>
+        )}
         <div className="panel">
           <div className="panel-head">
             <h2>Alle Versionen</h2>
@@ -71,7 +80,7 @@ export default async function SystemPage({
                   <th>Arch</th>
                   <th className="hide-sm">Größe</th>
                   <th className="hide-sm">Datum</th>
-                  <th className="hide-sm">SHA-256</th>
+                  <th className="hide-sm">Prüfsumme</th>
                   <th style={{ textAlign: "right" }}>Aktionen</th>
                 </tr>
               </thead>
@@ -99,8 +108,12 @@ export default async function SystemPage({
                     <td className="hide-sm dim">{formatDate(file.released_at)}</td>
                     <td className="hide-sm">
                       {file.sha256 ? (
-                        <span className="hash" title={file.sha256}>
-                          {file.sha256.slice(0, 12)}…
+                        <span className="hash" title={`SHA-256: ${file.sha256}`}>
+                          SHA-256 {file.sha256.slice(0, 10)}…
+                        </span>
+                      ) : file.sha1 ? (
+                        <span className="hash" title={`SHA-1: ${file.sha1}`}>
+                          SHA-1 {file.sha1.slice(0, 10)}…
                         </span>
                       ) : (
                         <span className="dim">nicht veröffentlicht</span>

@@ -33,7 +33,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   return (
     <>
       <section className="hero">
-        <div className="eyebrow">Offizielle Images · automatisch gepflegt</div>
+        <div className="eyebrow">Images · automatisch gepflegt</div>
         <h1>
           Jedes System.
           <br />
@@ -42,7 +42,8 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
         <p>
           Der Katalog prüft die Download-Server von Microsoft, Ubuntu, Debian, Fedora und weiteren
           Projekten und zeigt immer die aktuelle Version – mit Prüfsumme, Datum und optionalem
-          Server-Cache.
+          Server-Cache. Windows 95 bis 8.1, die Microsoft nicht mehr anbietet, kommen als
+          Archivkopien aus dem Internet Archive.
         </p>
 
         <div className="hero-actions">

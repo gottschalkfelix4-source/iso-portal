@@ -44,6 +44,7 @@ export function db(): DatabaseSync {
       file_name TEXT NOT NULL,
       url TEXT NOT NULL,
       sha256 TEXT,
+      sha1 TEXT,
       size INTEGER,
       released_at TEXT,
       homepage TEXT,
@@ -95,6 +96,13 @@ export function db(): DatabaseSync {
     CREATE INDEX IF NOT EXISTS idx_files_product ON files (source_id, product, edition, arch);
     CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs (created_at DESC);
   `);
+
+  // Migration für bestehende Installationen ohne sha1-Spalte.
+  try {
+    database.exec("ALTER TABLE files ADD COLUMN sha1 TEXT");
+  } catch {
+    // Spalte existiert bereits.
+  }
 
   globalStore.__isoPortalDb = database;
   return database;
@@ -182,11 +190,12 @@ export function upsertFile(file: IsoFile, now = new Date().toISOString()): FileR
     .prepare(
       `INSERT INTO files (
         id, source_id, source_name, category, product, release, edition, arch,
-        file_name, url, sha256, size, released_at, homepage, notes, discovered_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        file_name, url, sha256, sha1, size, released_at, homepage, notes, discovered_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (source_id, product, release, edition, arch, file_name) DO UPDATE SET
         url = excluded.url,
         sha256 = COALESCE(excluded.sha256, files.sha256),
+        sha1 = COALESCE(excluded.sha1, files.sha1),
         size = COALESCE(excluded.size, files.size),
         released_at = COALESCE(excluded.released_at, files.released_at),
         homepage = COALESCE(excluded.homepage, files.homepage),
@@ -207,6 +216,7 @@ export function upsertFile(file: IsoFile, now = new Date().toISOString()): FileR
       file.fileName,
       file.url,
       file.sha256 ?? null,
+      file.sha1 ?? null,
       file.size ?? null,
       file.releasedAt ?? null,
       file.homepage ?? null,

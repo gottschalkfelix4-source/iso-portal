@@ -27,9 +27,9 @@ export default async function PortalLayout({ children }: { children: React.React
 
         <footer className="site-footer">
           <span>◈ ISO Portal</span>
-          <span>{numbers.files} Dateien aus {numbers.sources} offiziellen Quellen</span>
+          <span>{numbers.files} Dateien aus {numbers.sources} Quellen</span>
           <span style={{ marginLeft: "auto" }}>
-            Keine Weiterverteilung – alle Downloads stammen direkt vom Hersteller.
+            Standardmäßig wird nur verlinkt – alle Downloads stammen direkt vom Anbieter.
           </span>
         </footer>
       </div>
