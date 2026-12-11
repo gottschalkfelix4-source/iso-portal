@@ -1,5 +1,8 @@
 # ISO Portal
 
+[![container](https://github.com/gottschalkfelix4-source/iso-portal/actions/workflows/container.yml/badge.svg)](https://github.com/gottschalkfelix4-source/iso-portal/actions/workflows/container.yml)
+[![ghcr.io](https://img.shields.io/badge/image-ghcr.io-blue)](https://github.com/gottschalkfelix4-source/iso-portal/pkgs/container/iso-portal)
+
 Ein selbst gehosteter Katalog für Betriebssystem-Images. Die Plattform liest die
 offiziellen Download-Server der Hersteller aus, erkennt neue Versionen automatisch
 und liefert immer den aktuellen Stand – mit Prüfsumme, Datum, Architektur und

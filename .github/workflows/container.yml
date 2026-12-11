@@ -3,6 +3,9 @@ name: container
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "unraid/**"
     tags: ["v*"]
   workflow_dispatch:
 
