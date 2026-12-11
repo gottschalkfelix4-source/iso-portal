@@ -1,4 +1,5 @@
-import { failStaleJobs, getSetting, setSetting, stats } from "./db";
+import { failStaleJobs, getSetting, getSource, setSetting, stats } from "./db";
+import { providers } from "./providers";
 import { isRefreshing, refreshNow } from "./refresh";
 
 const store = globalThis as unknown as {
@@ -7,8 +8,20 @@ const store = globalThis as unknown as {
 };
 
 const CHECK_EVERY_MS = 5 * 60 * 1000;
+const EMPTY_RETRY_MS = 15 * 60 * 1000;
 
-async function tick(firstRun = false): Promise<void> {
+function lastAutoRefreshMs(): number {
+  const last = getSetting("last_auto_refresh");
+  const time = last ? new Date(last).getTime() : 0;
+  return Number.isFinite(time) ? time : 0;
+}
+
+/**
+ * Läuft bei jedem Tick. Gründe für einen Lauf, unabhängig von Zeitplan:
+ * - der Katalog ist leer (mit Wartezeit, damit fehlgeschlagene Läufe wiederholt werden)
+ * - eine Quelle wurde noch nie geprüft (neue Provider in bestehenden Installationen)
+ */
+async function tick(): Promise<void> {
   if (store.__isoTickRunning || isRefreshing()) return;
   store.__isoTickRunning = true;
 
@@ -16,10 +29,10 @@ async function tick(firstRun = false): Promise<void> {
     failStaleJobs();
 
     const empty = stats().files === 0;
-    const initialised = getSetting("first_run_done") === "1";
+    const sinceLast = Date.now() - lastAutoRefreshMs();
+    const unseenSource = providers.some((provider) => !getSource(provider.id)?.last_run);
 
-    if (firstRun && empty && !initialised) {
-      setSetting("first_run_done", "1");
+    if ((empty && sinceLast >= EMPTY_RETRY_MS) || unseenSource) {
       setSetting("last_auto_refresh", new Date().toISOString());
       await refreshNow();
       return;
@@ -28,9 +41,7 @@ async function tick(firstRun = false): Promise<void> {
     if (getSetting("auto_refresh") === "0") return;
 
     const hours = Number(getSetting("refresh_hours") || 24) || 24;
-    const last = getSetting("last_auto_refresh");
-    const lastTime = last ? new Date(last).getTime() : 0;
-    if (Number.isFinite(lastTime) && Date.now() - lastTime < hours * 3600_000) return;
+    if (sinceLast < hours * 3600_000) return;
 
     setSetting("last_auto_refresh", new Date().toISOString());
     await refreshNow();
@@ -49,9 +60,9 @@ export function startScheduler(): void {
   }, CHECK_EVERY_MS);
   (store.__isoScheduler as unknown as { unref?: () => void }).unref?.();
 
-  // Erster Lauf: füllt einen leeren Katalog automatisch.
+  // Erster Lauf kurz nach dem Start: füllt leere Kataloge und neue Quellen.
   const timer = setTimeout(() => {
-    void tick(true);
+    void tick();
   }, 20_000);
   (timer as unknown as { unref?: () => void }).unref?.();
 }
