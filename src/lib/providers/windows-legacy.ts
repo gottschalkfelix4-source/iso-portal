@@ -244,6 +244,24 @@ const ITEMS: LegacyEntry[] = [
     item: "windows-10-german-22h2",
     file: "Win10_22H2_German_x64.iso",
   },
+
+  // Windows 11 (Consumer). Microsoft selbst liefert nur die Enterprise-Evaluierung.
+  {
+    product: "Windows 11",
+    release: "11 25H2",
+    edition: "Consumer (DE)",
+    arch: "x86_64",
+    item: "Win11v25H2DEUx64",
+    file: "Win11_25H2_German_x64.iso",
+  },
+  {
+    product: "Windows 11",
+    release: "11 24H2",
+    edition: "Consumer (EN)",
+    arch: "x86_64",
+    item: "windows-11-24h2-iso_202501",
+    file: "Win11_24H2_English_x64.iso",
+  },
 ];
 
 interface ArchiveFile {

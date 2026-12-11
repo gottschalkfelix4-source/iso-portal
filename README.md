@@ -11,7 +11,7 @@ optionalem Server-Cache.
 Standardmäßig wird **nicht** gespiegelt: Der Download-Button leitet per HTTP 302
 zum offiziellen CDN des Herstellers weiter. Wer Dateien lokal vorhalten will,
 aktiviert pro Datei den Cache – dann lädt der Server das Image herunter, prüft die
-SHA-256-Summe und liefert es mit Range-Support (resumierbar) aus.
+Prüfsumme (SHA-256 oder SHA-1) und liefert es mit Range-Support (resumierbar) aus.
 
 ## Funktionen
 
@@ -21,8 +21,9 @@ SHA-256-Summe und liefert es mit Range-Support (resumierbar) aus.
 - **Windows ohne Fremdquellen** – Microsoft veröffentlicht im Evaluation Center
   direkte CDN-Links (`go.microsoft.com/fwlink` → `software.download.prss…`).
   Diese werden aufgelöst, inklusive Dateiname und Größe.
-- **Windows 95 bis 10** – Microsoft bietet diese Versionen nicht mehr an, sie
-  kommen als Archivkopien aus dem Internet Archive (siehe unten).
+- **Windows 95 bis 11** – Microsoft bietet diese Versionen nicht mehr an (bei
+  Windows 11 nur die Enterprise-Evaluierung), daher Archivkopien aus dem
+  Internet Archive (siehe unten).
 - **Prüfsummen** aus den offiziellen `SHA256SUMS`-Dateien bzw. SHA-1 aus dem
   Archiv; beim Cachen wird die heruntergeladene Datei verifiziert und bei
   Abweichung verworfen.
@@ -36,7 +37,7 @@ SHA-256-Summe und liefert es mit Range-Support (resumierbar) aus.
 | Quelle | Kategorie | Bezug |
 | --- | --- | --- |
 | Microsoft Windows 11 Enterprise / LTSC, Server 2025 | Windows | Evaluation Center |
-| Windows 95, 98 SE, ME, 2000, XP, Vista, 7, 8, 8.1, 10 | Windows | Internet Archive |
+| Windows 95, 98 SE, ME, 2000, XP, Vista, 7, 8, 8.1, 10, 11 Consumer | Windows | Internet Archive |
 | Ubuntu | Linux | `releases.ubuntu.com` + `SHA256SUMS` |
 | Debian | Linux | `cdimage.debian.org` + `SHA256SUMS` |
 | Fedora | Linux | `fedoraproject.org/releases.json` |
@@ -47,10 +48,11 @@ SHA-256-Summe und liefert es mit Range-Support (resumierbar) aus.
 | FreeBSD | BSD | `download.freebsd.org` + `CHECKSUM.SHA256` |
 | OpenBSD | BSD | `cdn.openbsd.org` + `SHA256` |
 
-### Windows 95 bis 10
+### Windows 95 bis 11
 
-Microsoft stellt diese Versionen nicht mehr zum Download bereit. Der Katalog
-verlinkt deshalb auf öffentliche Kopien im **Internet Archive** – keine
+Microsoft stellt Windows 95 bis 10 nicht mehr zum Download bereit und von
+Windows 11 nur die Enterprise-Evaluierung. Der Katalog verlinkt für die
+Consumer-Versionen deshalb auf öffentliche Kopien im **Internet Archive** – keine
 Microsoft-Server, keine Drittanbieter-Mirrors mit Werbung. Die Dateien werden
 mit ihrer SHA-1-Prüfsumme aus den Archiv-Metadaten geführt; beim Cachen wird
 sie verifiziert. Die Detailseite weist auf die Herkunft hin.
