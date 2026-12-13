@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ProductGroup } from "@/lib/types";
 import { archLabel, categoryLabel, formatDate, humanSize, slug } from "@/lib/util";
+import { CacheBulkButton } from "@/components/cache-bulk-button";
 
 export function DownloadIcon() {
   return (
@@ -22,7 +23,7 @@ export function DownloadIcon() {
   );
 }
 
-export function ProductCard({ group }: { group: ProductGroup }) {
+export function ProductCard({ group, manage }: { group: ProductGroup; manage?: boolean }) {
   const latest = group.files.filter((file) => file.is_latest === 1);
   const sorted = [...latest].sort((a, b) => {
     const archScore = (arch: string) => (arch === "x86_64" ? 0 : arch === "aarch64" ? 1 : 2);
@@ -76,6 +77,14 @@ export function ProductCard({ group }: { group: ProductGroup }) {
           {totalDownloads > 0 && <span>{totalDownloads} Downloads</span>}
         </span>
         <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+          {manage && (
+            <CacheBulkButton
+              sourceId={group.sourceId}
+              product={group.product}
+              label="💾 System cachen"
+              title={`Alle ${group.files.length} Dateien dieses Systems nacheinander cachen`}
+            />
+          )}
           {primary && (
             <a className="dl-link" href={`/api/download/${primary.id}`} title="Direktdownload starten">
               Holen

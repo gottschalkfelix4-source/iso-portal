@@ -116,9 +116,9 @@ async function download(job: JobRow, file: FileRow): Promise<void> {
     cache_total: total,
     cache_error: null,
   });
+  // Bewusst kein job.status hier: beim Sammel-Cache laufen noch
+  // weitere Dateien, den Endstatus setzt der Aufrufer.
   updateJob(job.id, {
-    status: "done",
-    progress: 1,
     bytes,
     total,
     message: file.sha256
@@ -141,6 +141,7 @@ export function startCache(fileId: string): JobRow {
     setCacheState(file.id, "queued");
     try {
       await download(job, file);
+      updateJob(job.id, { status: "done", progress: 1 });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setCacheState(file.id, "error", { cache_error: message });
@@ -153,6 +154,60 @@ export function startCache(fileId: string): JobRow {
   runningCases().set(fileId, promise);
   promise.catch(() => undefined);
   return job;
+}
+
+/**
+ * Cacht mehrere Dateien nacheinander (ISOs sind gigagroß, parallele
+ * Downloads würden Bandbreite und Platte überfordern). Ein einziger Job
+ * dokumentiert den gesamten Lauf.
+ */
+export function startCacheMany(files: FileRow[], label: string): { job: JobRow; count: number } {
+  const targets = files.filter((file) => file.cache_state !== "ready" && !isCaching(file.id));
+  if (targets.length === 0) {
+    throw new Error("Nichts zu tun – alle Dateien sind bereits im Cache");
+  }
+
+  const job = createJob("cache", label, null);
+  const totalBytes = targets.reduce((sum, file) => sum + (file.size ?? 0), 0);
+  updateJob(job.id, {
+    total: totalBytes > 0 ? totalBytes : null,
+    message: `${targets.length} Datei(en) eingereiht`,
+  });
+
+  const promise = (async () => {
+    let done = 0;
+    let failed = 0;
+    for (const file of targets) {
+      const inner = (async () => {
+        setCacheState(file.id, "queued");
+        try {
+          await download(job, file);
+          done += 1;
+        } catch (error) {
+          failed += 1;
+          const message = error instanceof Error ? error.message : String(error);
+          setCacheState(file.id, "error", { cache_error: message });
+        }
+      })();
+      // Während des Downloads gilt die Datei als "läuft", damit
+      // Einzelbuttons und startCache() sie nicht doppelt starten.
+      runningCases().set(file.id, inner);
+      await inner;
+      runningCases().delete(file.id);
+      updateJob(job.id, {
+        message: `${done + failed} von ${targets.length} verarbeitet · ${failed} Fehler`,
+      });
+    }
+    updateJob(
+      job.id,
+      failed > 0
+        ? { status: "error", message: `${done} Dateien OK, ${failed} mit Fehler` }
+        : { status: "done", progress: 1, message: `${done} Datei(en) gecacht` },
+    );
+  })();
+
+  promise.catch(() => undefined);
+  return { job, count: targets.length };
 }
 
 export function deleteCache(fileId: string): void {

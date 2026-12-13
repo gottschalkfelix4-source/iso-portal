@@ -4,6 +4,7 @@ import { canManage } from "@/lib/auth";
 import { listFiles, groupProducts } from "@/lib/db";
 import { archLabel, categoryLabel, formatDate, slug, compareVersions } from "@/lib/util";
 import { VersionTable } from "@/components/version-table";
+import { CacheBulkButton } from "@/components/cache-bulk-button";
 
 export const dynamic = "force-dynamic";
 
@@ -41,10 +42,18 @@ export default async function SystemPage({
             {files.length} Datei{files.length === 1 ? "" : "en"}
           </p>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <span className="badge badge-version">
             {group.latestRelease}
           </span>
+          {manage && (
+            <CacheBulkButton
+              sourceId={group.sourceId}
+              product={group.product}
+              label="💾 Alle Versionen cachen"
+              title={`Alle ${files.length} Dateien dieses Systems nacheinander cachen`}
+            />
+          )}
           {group.files[0]?.homepage && (
             <a className="btn btn-sm" href={group.files[0].homepage} target="_blank" rel="noreferrer">
               {group.sourceId === "windows-legacy" ? "Archivseite ↗" : "Herstellerseite ↗"}

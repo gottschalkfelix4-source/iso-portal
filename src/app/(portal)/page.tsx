@@ -4,6 +4,7 @@ import { groupProducts, listFiles, stats } from "@/lib/db";
 import type { Category } from "@/lib/types";
 import { formatDate, formatDateTime, humanSize, slug } from "@/lib/util";
 import { ProductCard } from "@/components/product-card";
+import { CacheBulkButton } from "@/components/cache-bulk-button";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
               <Link href="/admin#jobs" className="btn btn-ghost">
                 Job-Protokoll
               </Link>
+              <CacheBulkButton
+                label="📦 Alles cachen"
+                className="btn"
+                title="Alle Dateien nacheinander auf den Server laden (Fortschritt im Admin-Bereich)"
+              />
             </>
           )}
           {surprise && (
@@ -178,7 +184,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
 
       <div className="grid">
         {visible.map((group) => (
-          <ProductCard key={group.key} group={group} />
+          <ProductCard key={group.key} group={group} manage={manage} />
         ))}
       </div>
     </>
