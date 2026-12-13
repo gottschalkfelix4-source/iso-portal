@@ -42,7 +42,7 @@ export default async function SystemPage({
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <span className="badge badge-version" style={{ fontSize: 14, padding: "6px 10px" }}>
+          <span className="badge badge-version">
             {group.latestRelease}
           </span>
           {group.files[0]?.homepage && (
