@@ -21,7 +21,7 @@ export default async function PortalLayout({ children }: { children: React.React
               <small>System Images · seit 2005</small>
             </span>
           </Link>
-          <span className="beta" aria-hidden="true">
+          <span className="beta blink-slow" aria-hidden="true">
             BETA!
           </span>
           <Nav signedIn={signedIn} />
@@ -35,7 +35,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
       <div className="ticker" aria-hidden="true">
         <div className="ticker-track">
-          <b>NEU:</b> {numbers.files} Images aus {numbers.sources} Quellen · {numbers.products}{" "}
+          <b className="blink">NEU:</b> {numbers.files} Images aus {numbers.sources} Quellen · {numbers.products}{" "}
           Systeme · Letzte Prüfung:{" "}
           {numbers.lastRefresh ? formatDateTime(numbers.lastRefresh) : "noch nicht gelaufen"} ·
           Katalog und Downloads sind ohne Anmeldung nutzbar · Windows 95 bis 11, Server 2008 R2 bis
@@ -65,6 +65,22 @@ export default async function PortalLayout({ children }: { children: React.React
           </span>
           <span style={{ marginLeft: "auto" }}>
             Standardmäßig wird nur verlinkt – alle Downloads stammen direkt vom Anbieter.
+          </span>
+          <span className="construction" aria-hidden="true" />
+          <span className="footer-note">
+            <span>
+              Serverzeit: {formatDateTime(new Date().toISOString())} (MEZ) · Seite gebaut in 3
+              Sekunden mit Next.js und Verdana
+            </span>
+            <span>
+              <span className="blink" aria-hidden="true">
+                🚧
+              </span>{" "}
+              Gaestebuch und Bildergalerie sind in Arbeit – bitte Geduld!
+            </span>
+            <span style={{ marginLeft: "auto" }}>
+              Beste Anzeige mit 1024×768 und Internet Explorer 6
+            </span>
           </span>
         </footer>
       </div>

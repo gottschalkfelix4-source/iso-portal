@@ -1224,6 +1224,171 @@ table.data tbody tr:hover {
   margin: 0 0 10px;
 }
 
+/* -------------------------------------------------- Retro-Feinheiten II */
+
+/* Klickbare Spaltenköpfe, wie in phpBB und Co. */
+.th-sort {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+  cursor: pointer;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.th-sort:hover {
+  color: #cc0000;
+  text-decoration: underline;
+}
+
+/* Der Klassiker: <blink>. Heute mit steps(1), damit es ruckelt wie damals. */
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.blink {
+  animation: blink 1s steps(1, end) infinite;
+}
+
+.blink-slow {
+  animation: blink 1.6s steps(1, end) infinite;
+}
+
+/* LATEST-Badges pulsieren rot, damit man sie findet. */
+@keyframes latest-pulse {
+  0%,
+  100% {
+    background: #cc0000;
+  }
+  50% {
+    background: #ff5050;
+  }
+}
+
+.badge-latest {
+  animation: latest-pulse 1.6s ease-in-out infinite;
+}
+
+/* XP-Fortschrittsbalken mit wandernden grünen Segmenten. */
+@keyframes xp-progress {
+  to {
+    background-position: 9px 0;
+  }
+}
+
+.progress > span {
+  background-size: 9px 100%;
+  animation: xp-progress 0.7s linear infinite;
+}
+
+/* Scrollbalken im Windows-Classic-Look. */
+html {
+  scrollbar-color: #cfcbba #f1efe4;
+}
+
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1efe4;
+  border-left: 1px solid #d4d0c8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #fbfaf4, #d8d4c4);
+  border: 1px solid;
+  border-color: #fff #aca899 #aca899 #fff;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffffff, #cfcbba);
+}
+
+::-webkit-scrollbar-corner {
+  background: #f1efe4;
+}
+
+/* Gelbe Neuigkeiten-Box mit Sternchen-Liste. */
+.news-box {
+  margin: 16px 0 4px;
+  border: 1px solid #c9a227;
+  background: #fffce8;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.news-box .news-head {
+  background: linear-gradient(180deg, #ffe97a, #f2c53d);
+  border-bottom: 1px solid #c9a227;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #6b5518;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.news-box ul {
+  margin: 0;
+  padding: 8px 10px 8px 30px;
+  font-size: 11px;
+  color: #5a4a12;
+}
+
+.news-box li {
+  margin: 3px 0;
+}
+
+.news-box li::marker {
+  color: #cc6600;
+}
+
+.news-box a {
+  color: #0b4c9e;
+  text-decoration: underline;
+}
+
+.news-box a:hover {
+  color: #cc0000;
+}
+
+/* Warnband-Balken für die ewige Baustelle. */
+.construction {
+  flex-basis: 100%;
+  height: 8px;
+  margin-top: 12px;
+  border: 1px solid #8a6d00;
+  background: repeating-linear-gradient(45deg, #f7c948 0 12px, #1a1a1a 12px 24px);
+}
+
+.footer-note {
+  flex-basis: 100%;
+  font-size: 10px;
+  color: #888;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.footer-note .blink {
+  color: #cc6600;
+  font-weight: bold;
+}
+
 /* ------------------------------------------------------------- responsive */
 
 @media (max-width: 860px) {

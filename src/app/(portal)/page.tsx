@@ -2,7 +2,7 @@ import Link from "next/link";
 import { canManage } from "@/lib/auth";
 import { groupProducts, listFiles, stats } from "@/lib/db";
 import type { Category } from "@/lib/types";
-import { formatDateTime, humanSize } from "@/lib/util";
+import { formatDate, formatDateTime, humanSize, slug } from "@/lib/util";
 import { ProductCard } from "@/components/product-card";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +32,17 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   const numbers = stats();
   const manage = await canManage();
 
+  // Neuigkeiten: die zuletzt erschienenen Images, absteigend nach Datum.
+  const newest = [...allFiles]
+    .filter((file) => file.released_at)
+    .sort((a, b) => (b.released_at ?? "").localeCompare(a.released_at ?? ""))
+    .slice(0, 5);
+
+  // Ein zufälliges System für den Webring-Style-Link.
+  const surprise = groupsAll.length
+    ? groupsAll[Math.floor(Math.random() * groupsAll.length)]
+    : null;
+
   return (
     <>
       <section className="hero">
@@ -58,6 +69,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
                 Job-Protokoll
               </Link>
             </>
+          )}
+          {surprise && (
+            <Link href={`/system/${surprise.sourceId}/${slug(surprise.product)}`} className="btn btn-ghost" title="Ein System aus dem Zufallsgenerator">
+              🎲 Zufälliges System
+            </Link>
           )}
           <span className="status ok" style={{ marginLeft: 6 }}>
             {numbers.lastRefresh
@@ -122,7 +138,29 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
           />
           {cat !== "all" && <input type="hidden" name="cat" value={cat} />}
         </label>
+        <button type="submit" className="btn btn-sm">
+          Suchen
+        </button>
       </form>
+
+      {newest.length > 0 && (
+        <div className="news-box">
+          <div className="news-head">
+            <span className="blink" aria-hidden="true">
+              ★
+            </span>
+            Neu im Katalog
+          </div>
+          <ul>
+            {newest.map((file) => (
+              <li key={file.id}>
+                <a href={`/system/${file.source_id}/${slug(file.product)}`}>{file.file_name}</a>{" "}
+                <span className="dim">({formatDate(file.released_at)})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {groupsAll.length === 0 && (
         <div className="empty">

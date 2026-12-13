@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { archLabel, formatDate, humanSize } from "@/lib/util";
+import { archLabel, compareVersions, formatDate, humanSize } from "@/lib/util";
 import { CacheButton } from "@/components/cache-button";
 import { DownloadIcon } from "@/components/product-card";
 
@@ -22,6 +22,24 @@ export interface VersionFile {
 
 const ALL = "all";
 
+type SortKey = "release" | "edition" | "arch" | "size" | "releasedAt";
+
+/** Vergleich für die Sortierung einer Spalte. */
+function compareFile(a: VersionFile, b: VersionFile, key: SortKey): number {
+  switch (key) {
+    case "release":
+      return compareVersions(a.release, b.release);
+    case "edition":
+      return a.edition.localeCompare(b.edition);
+    case "arch":
+      return a.arch.localeCompare(b.arch);
+    case "size":
+      return (a.size ?? 0) - (b.size ?? 0);
+    case "releasedAt":
+      return (a.releasedAt ?? "").localeCompare(b.releasedAt ?? "");
+  }
+}
+
 /** Sprache aus der Edition auslesen, z. B. "Professional (DE)" → "DE". */
 function languageOf(edition: string): string {
   return edition.match(/\((DE|EN)\)/)?.[1] ?? "";
@@ -41,6 +59,8 @@ export function VersionTable({
   const [arch, setArch] = useState(ALL);
   const [lang, setLang] = useState(ALL);
   const [query, setQuery] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
   const options = useMemo(
     () => ({
@@ -64,6 +84,21 @@ export function VersionTable({
     }
     return true;
   });
+
+  function toggleSort(key: SortKey) {
+    if (sortKey === key) {
+      setSortDir(sortDir === "asc" ? "desc" : "asc");
+    } else {
+      setSortKey(key);
+      setSortDir(key === "edition" || key === "arch" ? "asc" : "desc");
+    }
+  }
+
+  const sorted = useMemo(() => {
+    if (!sortKey) return visible;
+    const factor = sortDir === "asc" ? 1 : -1;
+    return [...visible].sort((a, b) => compareFile(a, b, sortKey) * factor);
+  }, [visible, sortKey, sortDir]);
 
   function reset() {
     setRelease(ALL);
@@ -140,17 +175,37 @@ export function VersionTable({
         <table className="data">
           <thead>
             <tr>
-              <th>Version</th>
-              <th>Edition</th>
-              <th>Arch</th>
-              <th className="hide-sm">Größe</th>
-              <th className="hide-sm">Datum</th>
+              <th>
+                <button type="button" className="th-sort" onClick={() => toggleSort("release")} title="Nach Version sortieren">
+                  Version{sortKey === "release" && (sortDir === "asc" ? " ▲" : " ▼")}
+                </button>
+              </th>
+              <th>
+                <button type="button" className="th-sort" onClick={() => toggleSort("edition")} title="Nach Edition sortieren">
+                  Edition{sortKey === "edition" && (sortDir === "asc" ? " ▲" : " ▼")}
+                </button>
+              </th>
+              <th>
+                <button type="button" className="th-sort" onClick={() => toggleSort("arch")} title="Nach Architektur sortieren">
+                  Arch{sortKey === "arch" && (sortDir === "asc" ? " ▲" : " ▼")}
+                </button>
+              </th>
+              <th className="hide-sm">
+                <button type="button" className="th-sort" onClick={() => toggleSort("size")} title="Nach Größe sortieren">
+                  Größe{sortKey === "size" && (sortDir === "asc" ? " ▲" : " ▼")}
+                </button>
+              </th>
+              <th className="hide-sm">
+                <button type="button" className="th-sort" onClick={() => toggleSort("releasedAt")} title="Nach Datum sortieren">
+                  Datum{sortKey === "releasedAt" && (sortDir === "asc" ? " ▲" : " ▼")}
+                </button>
+              </th>
               <th className="hide-sm">Prüfsumme</th>
               <th style={{ textAlign: "right" }}>Aktionen</th>
             </tr>
           </thead>
           <tbody>
-            {visible.map((file) => (
+            {sorted.map((file) => (
               <tr key={file.id}>
                 <td>
                   <span className="mono">{file.release}</span>{" "}
