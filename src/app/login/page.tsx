@@ -6,10 +6,10 @@ import { LoginForm } from "@/components/login-form";
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  if (!authEnabled()) redirect("/");
+  if (!authEnabled()) redirect("/admin");
 
   const store = await cookies();
-  if (verifySessionToken(store.get(SESSION_COOKIE)?.value)) redirect("/");
+  if (verifySessionToken(store.get(SESSION_COOKIE)?.value)) redirect("/admin");
 
   return (
     <div className="login-wrap">
@@ -18,7 +18,10 @@ export default async function LoginPage() {
           ◈
         </span>
         <h1>ISO Portal</h1>
-        <p>Anmeldung erforderlich, um den Katalog und die Downloads zu nutzen.</p>
+        <p>
+          Anmeldung für die Verwaltung: Quellen, Jobs und Server-Cache. Katalog und Downloads sind
+          ohne Anmeldung frei zugänglich.
+        </p>
         <LoginForm />
       </div>
     </div>

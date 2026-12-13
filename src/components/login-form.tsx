@@ -21,7 +21,7 @@ export function LoginForm() {
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Anmeldung fehlgeschlagen");
-      router.replace("/");
+      router.replace("/admin");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

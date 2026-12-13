@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireSession } from "@/lib/auth";
 import { cacheDir, dataDir, getSetting, listFiles, listJobs, stats } from "@/lib/db";
 import { isRefreshing, registerSources, sourceSummary } from "@/lib/refresh";
 import { AdminConsole } from "@/components/admin-console";
@@ -8,6 +9,7 @@ import { humanSize } from "@/lib/util";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  await requireSession();
   registerSources();
 
   const cached = listFiles({}).filter((file) => file.cache_state === "ready");

@@ -1,8 +1,8 @@
 import type { Arch, IsoFile, Provider } from "../types";
-import { fetchJson } from "../util";
+import { fetchJson, mapLimit } from "../util";
 
 /**
- * Microsoft stellt Windows 95 bis 8.1 nicht mehr zum Download bereit.
+ * Microsoft stellt viele ältere Versionen nicht mehr zum Download bereit.
  * Diese Einträge verweisen auf das Internet Archive, das die Images
  * öffentlich archiviert. Es sind keine offiziellen Microsoft-Downloads.
  */
@@ -106,6 +106,14 @@ const ITEMS: LegacyEntry[] = [
     item: "WindowsXPProfessionalSP2German",
     file: "DE_WINDOWS_XP_PROFESSIONAL_WITH_SP2.ISO",
   },
+  {
+    product: "Windows XP",
+    release: "XP RTM",
+    edition: "Home (EN)",
+    arch: "i686",
+    item: "en_winxp_home_x86_build2600",
+    file: "en_winxp_home_x86_build2600.iso",
+  },
 
   // Windows Vista
   {
@@ -131,6 +139,14 @@ const ITEMS: LegacyEntry[] = [
     arch: "x86_64",
     item: "WinVistaSP2AIODEU",
     file: "de_windows_vista_sp2_x64_dvd_342287.iso",
+  },
+  {
+    product: "Windows Vista",
+    release: "Vista SP2",
+    edition: "Alle Editionen (EN)",
+    arch: "x86_64",
+    item: "en_windows_vista_sp2_x64_dvd_342267_202007",
+    file: "en_windows_vista_sp2_x64_dvd_342267.iso",
   },
 
   // Windows 7
@@ -165,6 +181,38 @@ const ITEMS: LegacyEntry[] = [
     arch: "x86_64",
     item: "Windows7UltimateSP1x64German",
     file: "de_windows_7_ultimate_with_sp1_x64_dvd_u_677306.iso",
+  },
+  {
+    product: "Windows 7",
+    release: "7 SP1",
+    edition: "Professional (EN)",
+    arch: "x86_64",
+    item: "en_windows_7_home_premium_with_sp1_x64_dvd_u_676549_202202",
+    file: "en_windows_7_professional_with_sp1_x64_dvd_u_676939.iso",
+  },
+  {
+    product: "Windows 7",
+    release: "7 SP1",
+    edition: "Professional (EN)",
+    arch: "i686",
+    item: "en_windows_7_professional_with_sp1_vl_build_x86_dvd_u_677896_202107",
+    file: "en_windows_7_professional_with_sp1_vl_build_x86_dvd_u_677896.iso",
+  },
+  {
+    product: "Windows 7",
+    release: "7 SP1",
+    edition: "Home Premium (EN)",
+    arch: "x86_64",
+    item: "en_windows_7_home_premium_with_sp1_x64_x86_dvd_u",
+    file: "en_windows_7_home_premium_with_sp1_x64_dvd_u_676549.iso",
+  },
+  {
+    product: "Windows 7",
+    release: "7 SP1",
+    edition: "Home Premium (EN)",
+    arch: "i686",
+    item: "en_windows_7_home_premium_with_sp1_x64_x86_dvd_u",
+    file: "en_windows_7_home_premium_with_sp1_x86_dvd_u_676701.iso",
   },
 
   // Windows 8
@@ -218,6 +266,14 @@ const ITEMS: LegacyEntry[] = [
     item: "Win8.1EnterpriseDEU",
     file: "de_windows_8.1_enterprise_with_update_x64_dvd_6050501.iso",
   },
+  {
+    product: "Windows 8.1",
+    release: "8.1 Update",
+    edition: "Pro & Core (DE)",
+    arch: "x86_64",
+    item: "windows-8.1-pro-and-core-german-x-64",
+    file: "Win8.1_German_x64.iso",
+  },
 
   // Windows 10
   {
@@ -244,6 +300,75 @@ const ITEMS: LegacyEntry[] = [
     item: "windows-10-german-22h2",
     file: "Win10_22H2_German_x64.iso",
   },
+  {
+    product: "Windows 10",
+    release: "10 21H2",
+    edition: "Home & Pro (DE)",
+    arch: "i686",
+    item: "windows-10-german-21h2",
+    file: "Win10_21H2_German_x32.iso",
+  },
+  {
+    product: "Windows 10",
+    release: "10 21H2",
+    edition: "Home & Pro (DE)",
+    arch: "x86_64",
+    item: "windows-10-german-21h2",
+    file: "Win10_21H2_German_x64.iso",
+  },
+
+  // Windows 10 Enterprise LTSC – der lang gepflegte Kanal statt halbjährlicher Releases.
+  {
+    product: "Windows 10 Enterprise LTSC",
+    release: "LTSC 2019",
+    edition: "Enterprise LTSC (EN)",
+    arch: "x86_64",
+    item: "en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96_202212",
+    file: "Windows 10 LTSC/SW_DVD5_WIN_ENT_LTSC_2019_64-bit_English_MLF_X21-96425.ISO",
+  },
+  {
+    product: "Windows 10 Enterprise LTSC",
+    release: "LTSC 2021",
+    edition: "Enterprise LTSC (EN)",
+    arch: "x86_64",
+    item: "en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96_202212",
+    file: "Windows 10 LTSC/en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96.iso",
+  },
+  {
+    product: "Windows 10 Enterprise LTSC",
+    release: "LTSC 2021",
+    edition: "Enterprise LTSC (EN)",
+    arch: "i686",
+    item: "en-us_windows_10_enterprise_ltsc_2021_x86_dvd_9f4aa95f_202112",
+    file: "en-us_windows_10_enterprise_ltsc_2021_x86_dvd_9f4aa95f.iso",
+  },
+  {
+    product: "Windows 10 Enterprise LTSC",
+    release: "LTSC 2021",
+    edition: "Enterprise LTSC (DE)",
+    arch: "x86_64",
+    item: "de-de_windows_10_enterprise_ltsc_2021_x64_dvd_71796d33",
+    file: "de-de_windows_10_enterprise_ltsc_2021_x64_dvd_71796d33.iso",
+  },
+  {
+    product: "Windows 10 Enterprise LTSC",
+    release: "LTSC 2021",
+    edition: "Enterprise LTSC (DE)",
+    arch: "i686",
+    item: "de-de_windows_10_enterprise_ltsc_2021_x86_dvd_6317aaff",
+    file: "de-de_windows_10_enterprise_ltsc_2021_x86_dvd_6317aaff.iso",
+  },
+
+  // Windows Server 2008 R2 – 2012 R2 und neuer kommen offiziell über das
+  // Evaluation Center (siehe windows.ts), älteres nur noch aus dem Archiv.
+  {
+    product: "Windows Server 2008 R2",
+    release: "2008 R2 SP1",
+    edition: "Server (EN)",
+    arch: "x86_64",
+    item: "en_windows_server_2008_r2_with_sp1_x64_dvd_617601_202006",
+    file: "en_windows_server_2008_r2_with_sp1_x64_dvd_617601.iso",
+  },
 
   // Windows 11 (Consumer). Microsoft selbst liefert nur die Enterprise-Evaluierung.
   {
@@ -261,6 +386,33 @@ const ITEMS: LegacyEntry[] = [
     arch: "x86_64",
     item: "windows-11-24h2-iso_202501",
     file: "Win11_24H2_English_x64.iso",
+  },
+  {
+    product: "Windows 11",
+    release: "11 23H2",
+    edition: "Consumer (EN)",
+    arch: "x86_64",
+    item: "en-us_windows_11_consumer_editions_version_23h2_updated_feb_2024_x64_dvd_9665512b",
+    file: "en-us_windows_11_consumer_editions_version_23h2_updated_feb_2024_x64_dvd_9665512b.iso",
+  },
+
+  // Windows 11 Enterprise LTSC 2024 – archiviert, weil Microsoft hier nur die
+  // Evaluierung über das Evaluation Center anbietet.
+  {
+    product: "Windows 11 Enterprise",
+    release: "24H2 LTSC",
+    edition: "Enterprise LTSC (EN)",
+    arch: "x86_64",
+    item: "en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96_202212",
+    file: "X23-81951_26100.1742.240906-0331.ge_release_svc_refresh_CLIENT_ENTERPRISES_OEM_x64FRE_en-us.iso",
+  },
+  {
+    product: "Windows 11 Enterprise",
+    release: "24H2 LTSC",
+    edition: "Enterprise LTSC (DE)",
+    arch: "x86_64",
+    item: "de-de_windows_11_enterprise_ltsc_2024_x64_dvd_4f136f69",
+    file: "de-de_windows_11_enterprise_ltsc_2024_x64_dvd_4f136f69.iso",
   },
 ];
 
@@ -302,7 +454,23 @@ async function loadItem(
 }
 
 function archiveUrl(item: string, file: string): string {
-  return `https://archive.org/download/${item}/${encodeURIComponent(file)}`;
+  // Einträge können in Unterordner liegen ("Windows 10 LTSC/…"): jede
+  // Pfadkomponente einzeln kodieren, sonst geht der Schrägstrich verloren.
+  const encodedPath = file.split("/").map(encodeURIComponent).join("/");
+  return `https://archive.org/download/${item}/${encodedPath}`;
+}
+
+/** Sucht eine Datei im Item – exakt, sonst über den Basisnamen. */
+function findFile(map: Map<string, ArchiveFile>, name: string): ArchiveFile | undefined {
+  const exact = map.get(name);
+  if (exact) return exact;
+  // Items werden manchmal umstrukturiert (Ordner verschoben): dann reicht der
+  // Basisname des Dateinamens.
+  const base = name.split("/").pop()!.toLowerCase();
+  for (const [key, value] of map) {
+    if (key.split("/").pop()!.toLowerCase() === base) return value;
+  }
+  return undefined;
 }
 
 export const windowsLegacyProvider: Provider = {
@@ -311,23 +479,22 @@ export const windowsLegacyProvider: Provider = {
   category: "windows",
   homepage: "https://archive.org/details/software",
   description:
-    "Windows 95 bis 10 als Archivkopien – Microsoft bietet diese Versionen nicht mehr an.",
+    "Windows 95 bis 11, Server 2008 R2 und LTSC als Archivkopien – Microsoft bietet diese Images nicht mehr an.",
   // Ein einzelner Ausfall bei archive.org soll den Katalog nicht leeren.
   prune: false,
   async list() {
     const cache = new Map<string, Map<string, ArchiveFile> | null>();
     const items = [...new Set(ITEMS.map((entry) => entry.item))];
 
-    for (const id of items) {
-      await loadItem(id, cache);
-    }
+    // Parallel laden – mit immer mehr Archiven darf der Lauf nicht dauern.
+    await mapLimit(items, 5, (id) => loadItem(id, cache));
 
     const files: IsoFile[] = [];
     let failures = 0;
 
     for (const entry of ITEMS) {
       const filesOfItem = await loadItem(entry.item, cache);
-      const meta = filesOfItem?.get(entry.file);
+      const meta = filesOfItem ? findFile(filesOfItem, entry.file) : undefined;
 
       if (!filesOfItem || !meta) {
         failures++;

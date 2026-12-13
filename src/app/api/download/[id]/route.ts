@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
-import { isAuthorized } from "@/lib/auth";
 import { getFile, incrementDownloads } from "@/lib/db";
 
 type Context = { params: Promise<{ id: string }> };
@@ -12,10 +11,6 @@ function contentDisposition(name: string): string {
 }
 
 export async function GET(request: Request, context: Context) {
-  if (!(await isAuthorized())) {
-    return new NextResponse("Nicht angemeldet", { status: 401 });
-  }
-
   const { id } = await context.params;
   const file = getFile(id);
   if (!file) return new NextResponse("Unbekannte Datei", { status: 404 });

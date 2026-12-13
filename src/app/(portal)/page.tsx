@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { canManage } from "@/lib/auth";
 import { groupProducts, listFiles, stats } from "@/lib/db";
 import type { Category } from "@/lib/types";
 import { formatDateTime, humanSize } from "@/lib/util";
@@ -29,6 +30,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
 
   const visible = groupProducts(listFiles({ category: cat, query: query || undefined }));
   const numbers = stats();
+  const manage = await canManage();
 
   return (
     <>
@@ -42,17 +44,21 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
         <p>
           Der Katalog prüft die Download-Server von Microsoft, Ubuntu, Debian, Fedora und weiteren
           Projekten und zeigt immer die aktuelle Version – mit Prüfsumme, Datum und optionalem
-          Server-Cache. Windows 95 bis 8.1, die Microsoft nicht mehr anbietet, kommen als
-          Archivkopien aus dem Internet Archive.
+          Server-Cache. Was Microsoft nicht mehr anbietet (etwa Windows 95 bis 8.1 oder LTSC),
+          kommt als Archivkopie aus dem Internet Archive.
         </p>
 
         <div className="hero-actions">
-          <Link href="/admin" className="btn btn-primary">
-            Quellen aktualisieren
-          </Link>
-          <Link href="/admin#jobs" className="btn btn-ghost">
-            Job-Protokoll
-          </Link>
+          {manage && (
+            <>
+              <Link href="/admin" className="btn btn-primary">
+                Quellen aktualisieren
+              </Link>
+              <Link href="/admin#jobs" className="btn btn-ghost">
+                Job-Protokoll
+              </Link>
+            </>
+          )}
           <span className="status ok" style={{ marginLeft: 6 }}>
             {numbers.lastRefresh
               ? `Letzte Prüfung ${formatDateTime(numbers.lastRefresh)}`

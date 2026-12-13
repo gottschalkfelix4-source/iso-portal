@@ -61,8 +61,13 @@ export async function requireSession(): Promise<void> {
 /** Boolean check for route handlers. */
 export async function isAuthorized(): Promise<boolean> {
   if (!authEnabled()) return true;
-  const store = await cookies();
-  return verifySessionToken(store.get(SESSION_COOKIE)?.value);
+  return verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value);
+}
+
+/** Darf die Verwaltung nutzen: angemeldet – oder es ist gar kein Passwort gesetzt. */
+export async function canManage(): Promise<boolean> {
+  if (!authEnabled()) return true;
+  return isAuthorized();
 }
 
 export const sessionCookieOptions = {

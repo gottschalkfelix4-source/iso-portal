@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { canManage } from "@/lib/auth";
 import { listFiles, groupProducts } from "@/lib/db";
-import { archLabel, categoryLabel, formatDate, humanSize, slug, compareVersions } from "@/lib/util";
-import { CacheButton } from "@/components/cache-button";
-import { DownloadIcon } from "@/components/product-card";
+import { archLabel, categoryLabel, formatDate, slug, compareVersions } from "@/lib/util";
+import { VersionTable } from "@/components/version-table";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,7 @@ export default async function SystemPage({
       a.arch.localeCompare(b.arch),
   );
   const releases = [...new Set(sorted.map((file) => file.release))];
+  const manage = await canManage();
 
   return (
     <>
@@ -57,83 +58,29 @@ export default async function SystemPage({
           <div className="notice">
             <span>
               Diese Images stammen aus dem <strong>Internet Archive</strong>, nicht von Microsoft –
-              Microsoft stellt Windows 95 bis 8.1 nicht mehr zum Download bereit. Vor der Nutzung
-              bitte die Prüfsumme vergleichen und die Lizenzbedingungen beachten.
+              für Versionen, die Microsoft nicht (mehr) zum Download anbietet. Vor der Nutzung bitte
+              die Prüfsumme vergleichen und die Lizenzbedingungen beachten.
             </span>
           </div>
         )}
-        <div className="panel">
-          <div className="panel-head">
-            <h2>Alle Versionen</h2>
-            <span className="spacer" />
-            <span className="dim" style={{ fontSize: 12 }}>
-              {humanSize(group.totalSize)} gesamt
-            </span>
-          </div>
-
-          <div style={{ overflowX: "auto" }}>
-            <table className="data">
-              <thead>
-                <tr>
-                  <th>Version</th>
-                  <th>Edition</th>
-                  <th>Arch</th>
-                  <th className="hide-sm">Größe</th>
-                  <th className="hide-sm">Datum</th>
-                  <th className="hide-sm">Prüfsumme</th>
-                  <th style={{ textAlign: "right" }}>Aktionen</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((file) => (
-                  <tr key={file.id}>
-                    <td>
-                      <span className="mono">{file.release}</span>{" "}
-                      {file.is_latest === 1 && file.release === group.latestRelease && (
-                        <span className="badge badge-latest">latest</span>
-                      )}
-                    </td>
-                    <td>
-                      {file.edition}
-                      {file.notes && (
-                        <span className="dim" style={{ display: "block", fontSize: 11 }} title={file.notes}>
-                          {file.notes}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      <span className="arch">{archLabel(file.arch)}</span>
-                    </td>
-                    <td className="hide-sm mono dim">{humanSize(file.size)}</td>
-                    <td className="hide-sm dim">{formatDate(file.released_at)}</td>
-                    <td className="hide-sm">
-                      {file.sha256 ? (
-                        <span className="hash" title={`SHA-256: ${file.sha256}`}>
-                          SHA-256 {file.sha256.slice(0, 10)}…
-                        </span>
-                      ) : file.sha1 ? (
-                        <span className="hash" title={`SHA-1: ${file.sha1}`}>
-                          SHA-1 {file.sha1.slice(0, 10)}…
-                        </span>
-                      ) : (
-                        <span className="dim">nicht veröffentlicht</span>
-                      )}
-                    </td>
-                    <td>
-                      <div className="row-actions">
-                        <CacheButton fileId={file.id} state={file.cache_state} />
-                        <a className="btn btn-sm btn-primary" href={`/api/download/${file.id}`}>
-                          <DownloadIcon />
-                          Download
-                        </a>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <VersionTable
+          files={sorted.map((file) => ({
+            id: file.id,
+            release: file.release,
+            edition: file.edition,
+            arch: file.arch,
+            fileName: file.file_name,
+            size: file.size,
+            releasedAt: file.released_at,
+            sha256: file.sha256,
+            sha1: file.sha1,
+            notes: file.notes,
+            isLatest: file.is_latest === 1 && file.release === group.latestRelease,
+            cacheState: file.cache_state,
+          }))}
+          totalSize={group.totalSize}
+          canManage={manage}
+        />
       </div>
 
       <div className="section two-col">

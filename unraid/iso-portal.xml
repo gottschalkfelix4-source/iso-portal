@@ -38,7 +38,7 @@
     Target="PORTAL_PASSWORD"
     Default=""
     Mode=""
-    Description="Passwort für die Anmeldung. Ohne Passwort ist die Seite für jeden im Netz offen."
+    Description="Passwort für die Admin-Konsole (Quellen, Cache, Jobs). Katalog und Downloads sind ohne Passwort für jeden offen."
     Type="Variable"
     Display="always"
     Required="true"

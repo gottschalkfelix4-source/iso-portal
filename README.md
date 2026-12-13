@@ -15,29 +15,32 @@ Prüfsumme (SHA-256 oder SHA-1) und liefert es mit Range-Support (resumierbar) a
 
 ## Funktionen
 
-- **11 Quellen, 90+ Images** – Windows 95 bis 11, Ubuntu, Debian, Fedora, Arch,
-  Alpine, Rocky Linux, Linux Mint, FreeBSD, OpenBSD.
+- **11 Quellen, 110+ Images** – Windows 95 bis 11 (inkl. LTSC und Server 2008 R2
+  bis 2025), Ubuntu, Debian, Fedora, Arch, Alpine, Rocky Linux, Linux Mint,
+  FreeBSD, OpenBSD.
 - **Automatische Erkennung** neuer Releases, täglich per Scheduler, ohne Cron.
 - **Windows ohne Fremdquellen** – Microsoft veröffentlicht im Evaluation Center
   direkte CDN-Links (`go.microsoft.com/fwlink` → `software.download.prss…`).
   Diese werden aufgelöst, inklusive Dateiname und Größe.
-- **Windows 95 bis 11** – Microsoft bietet diese Versionen nicht mehr an (bei
-  Windows 11 nur die Enterprise-Evaluierung), daher Archivkopien aus dem
-  Internet Archive (siehe unten).
+- **Windows Server 2012 R2 – 2025 offiziell** – auch für die älteren Server
+  liefert Microsofts Evaluation Center direkte CDN-Links. Was dort fehlt
+  (LTSC, Consumer-Editionen, Windows 95 bis 10), kommt als Archivkopie aus dem
+  Internet Archive.
 - **Prüfsummen** aus den offiziellen `SHA256SUMS`-Dateien bzw. SHA-1 aus dem
   Archiv; beim Cachen wird die heruntergeladene Datei verifiziert und bei
   Abweichung verworfen.
 - **Katalog-UI** mit Kategorien, Suche, Systemdetailseiten und Job-Protokoll.
 - **Hybrid-Cache**: pro Datei herunterladen, prüfen, ausliefern – oder löschen.
-- **Zugriffsschutz** mit Passwort, signiertem Cookie und Rate-Limit.
+- **Zugriffsschutz** für die Verwaltung: Katalog und Downloads sind offen; die Admin-Konsole ist
+  passwortgeschützt (signiertes Cookie, Rate-Limit beim Login).
 - **Docker** für Unraid, Synology, TrueNAS oder jeden Linux-Host (x64/ARM64).
 
 ## Quellen
 
 | Quelle | Kategorie | Bezug |
 | --- | --- | --- |
-| Microsoft Windows 11 Enterprise / LTSC, Server 2025 | Windows | Evaluation Center |
-| Windows 95, 98 SE, ME, 2000, XP, Vista, 7, 8, 8.1, 10, 11 Consumer | Windows | Internet Archive |
+| Microsoft Windows 11 Enterprise / LTSC, Server 2012 R2 – 2025 | Windows | Evaluation Center |
+| Windows 95–10, 11 Consumer, 10/11 LTSC, Server 2008 R2 | Windows | Internet Archive |
 | Ubuntu | Linux | `releases.ubuntu.com` + `SHA256SUMS` |
 | Debian | Linux | `cdimage.debian.org` + `SHA256SUMS` |
 | Fedora | Linux | `fedoraproject.org/releases.json` |
@@ -79,7 +82,8 @@ Produktionsbuild lokal:
 npm run build && npm start   # http://localhost:3000
 ```
 
-Ohne `PORTAL_PASSWORD` ist die Seite offen – nur für die lokale Entwicklung.
+Ohne `PORTAL_PASSWORD` ist auch die Verwaltung offen – nur für die lokale Entwicklung. Katalog und
+Downloads funktionieren ohne Passwort.
 Beim ersten Start füllt der Scheduler den Katalog nach ca. 20 Sekunden
 automatisch, alternativ über **Quellen & Jobs → Alle aktualisieren**.
 
@@ -127,7 +131,7 @@ Updates: **Docker → Check for Updates** (oder `docker compose pull`).
 
 | Variable | Bedeutung |
 | --- | --- |
-| `PORTAL_PASSWORD` | **Pflicht im Betrieb.** Passwort für die Anmeldung. |
+| `PORTAL_PASSWORD` | **Pflicht im Betrieb.** Passwort für die Admin-Konsole (Quellen, Cache, Jobs). |
 | `COOKIE_SECURE` | `1`, wenn die Seite nur über HTTPS erreichbar ist. |
 | `DATA_DIR` | Ordner für Datenbank und Einstellungen (Standard `/data`). |
 | `CACHE_DIR` | Ordner für heruntergeladene Images (Standard `/cache`). |
@@ -139,6 +143,9 @@ Die Einstellungen für die Automatik (an/aus, Intervall) liegen in der Datenbank
 und sind über die Weboberfläche änderbar.
 
 ## Bedienung
+
+Katalog, Suche und Downloads sind ohne Anmeldung nutzbar. Die Verwaltung (Quellen, Cache, Jobs)
+verlangt das Passwort aus `PORTAL_PASSWORD`.
 
 - **Katalog** – Kacheln je System mit der neuesten Version, Editionen und
   Architekturen. Klick auf „Holen“ startet den Download, „Details“ zeigt alle

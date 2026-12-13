@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { authEnabled, requireSession } from "@/lib/auth";
+import { isAuthorized } from "@/lib/auth";
 import { stats } from "@/lib/db";
 import { Nav } from "@/components/nav";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  await requireSession();
+  const signedIn = await isAuthorized();
   const numbers = stats();
 
   return (
@@ -18,7 +18,7 @@ export default async function PortalLayout({ children }: { children: React.React
               <small>System Images</small>
             </span>
           </Link>
-          <Nav showLogout={authEnabled()} />
+          <Nav signedIn={signedIn} />
         </div>
       </header>
 

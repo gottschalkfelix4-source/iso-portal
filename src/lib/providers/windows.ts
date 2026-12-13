@@ -2,9 +2,13 @@ import type { IsoFile, Provider } from "../types";
 import { probeUrl } from "../util";
 import { get } from "./common";
 
-const EVAL_PRODUCTS = [
+const EVAL_PRODUCTS: { slug: string; product: string; release?: string }[] = [
   { slug: "windows-11-enterprise", product: "Windows 11 Enterprise" },
-  { slug: "windows-server-2025", product: "Windows Server 2025" },
+  { slug: "windows-server-2025", product: "Windows Server 2025", release: "2025" },
+  { slug: "windows-server-2022", product: "Windows Server 2022", release: "2022" },
+  { slug: "windows-server-2019", product: "Windows Server 2019", release: "2019" },
+  { slug: "windows-server-2016", product: "Windows Server 2016", release: "2016" },
+  { slug: "windows-server-2012-r2", product: "Windows Server 2012 R2", release: "2012 R2" },
 ];
 
 const PREFERRED_LANGS = ["de-DE", "en-US"];
@@ -18,7 +22,14 @@ async function listEvalCentre(): Promise<IsoFile[]> {
   const files: IsoFile[] = [];
 
   for (const item of EVAL_PRODUCTS) {
-    const html = await get(`https://www.microsoft.com/en-us/evalcenter/download-${item.slug}`, 25000);
+    // Fällt eine Produktseite aus, soll der Rest des Katalogs trotzdem kommen.
+    let html: string;
+    try {
+      html = await get(`https://www.microsoft.com/en-us/evalcenter/download-${item.slug}`, 25000);
+    } catch (error) {
+      console.warn(`[windows] ${item.slug}: ${error instanceof Error ? error.message : String(error)}`);
+      continue;
+    }
     const anchors = html.match(/<a\b[^>]*>/g) || [];
 
     const entries: { label: string; href: string; lang: string; edition: string }[] = [];
@@ -48,7 +59,7 @@ async function listEvalCentre(): Promise<IsoFile[]> {
       if (!probe.fileName && !probe.size) continue;
 
       const fileName = probe.fileName || `${item.product}-${entry.lang}.iso`;
-      const { release, note } = releaseFromFileName(fileName);
+      const { release, note } = releaseFromFileName(fileName, item.release);
       const language = entry.lang === "de-DE" ? "DE" : "EN";
 
       files.push({
@@ -79,7 +90,7 @@ async function listEvalCentre(): Promise<IsoFile[]> {
   return files;
 }
 
-function releaseFromFileName(name: string): { release: string; note?: string } {
+function releaseFromFileName(name: string, fallbackRelease?: string): { release: string; note?: string } {
   const build = name.match(/^(\d{5})\.(\d+)/);
   const halfYear = name.match(/(\d{2})h([12])/i);
 
@@ -91,13 +102,22 @@ function releaseFromFileName(name: string): { release: string; note?: string } {
     };
   }
   if (/SERVER_EVAL/i.test(name)) {
-    return { release: "2025", note: build ? `Build ${build[1]}.${build[2]}` : undefined };
+    // Build → Version. 2012 R2 (Build 9600) ist 4-stellig und fällt auf den Produkthinweis zurück.
+    const known: Record<string, string> = { "20348": "2022", "17763": "2019", "14393": "2016" };
+    return {
+      release: (build && known[build[1]]) || fallbackRelease || "2025",
+      note: build ? `Build ${build[1]}.${build[2]}` : undefined,
+    };
   }
   if (halfYear) {
     return { release: `${halfYear[1]}H${halfYear[2]}`, note: build ? `Build ${build[1]}` : undefined };
   }
   if (build) return { release: `Build ${build[1]}`, note: undefined };
-  return { release: "aktuell" };
+  // Beispiel: EN-Server-ISOs heißen "…_2016_Datacenter_EVAL_…": Die Jahreszahl
+  // im Namen ist die Version. Sonst greigt der Produkthinweis.
+  const year = name.match(/\b(20\d{2})\b/);
+  if (year) return { release: year[1] };
+  return { release: fallbackRelease ?? "aktuell" };
 }
 
 /** Sentinel-geschützte Consumer-ISOs (Windows 11/10 Home & Pro). */
@@ -177,7 +197,7 @@ export const windowsProvider: Provider = {
   name: "Microsoft Windows",
   category: "windows",
   homepage: "https://www.microsoft.com/en-us/evalcenter/",
-  description: "Windows 11 Enterprise, LTSC und Server 2025 – offizielle Microsoft-Links.",
+  description: "Windows 11 Enterprise/LTSC und Server 2012 R2 bis 2025 – offizielle Microsoft-Links.",
   async list() {
     const files = await listEvalCentre();
     // Consumer-ISOs sind oft durch Microsofts Sentinel-Bot-Schutz gesperrt.

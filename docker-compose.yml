@@ -7,8 +7,8 @@ services:
     ports:
       - "8080:3000"
     environment:
-      # Pflicht: Passwort für die Anmeldung. Ohne PORTAL_PASSWORD ist die
-      # Seite offen – nur im vertrauenswürdigen LAN verwenden.
+      # Pflicht im Betrieb: Passwort für die Admin-Konsole (Quellen, Cache,
+      # Jobs). Katalog und Downloads sind ohne Anmeldung offen.
       PORTAL_PASSWORD: "bitte-aendern"
       COOKIE_SECURE: "0"
       TZ: "Europe/Berlin"
